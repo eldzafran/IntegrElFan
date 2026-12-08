@@ -9,7 +9,7 @@ const Substitusi = {
     const turun = a.mul(s), kappa = c.div(turun), koef = kappa.div(n + 1), xj = xpow(j);
     const F = [T(koef, 0, n + 1, a, s, b)];
     const integralU = kali(kappa, R`\int u^{${n}}\,du`);
-    const biru = s => R`\color{#2563EB}{${s}}`;
+    const biru = s => R`\color{#15803D}{${s}}`;
     const coret = j ? R`\color{#DC2626}{\cancel{${xj}}}` : '';
     const duTex = kali(turun, xj);
     return {

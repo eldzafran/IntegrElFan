@@ -38,5 +38,5 @@ const jumlahTex = (terms, xv = null, v = 'x') =>
   gabungTanda(terms.filter(t => !t.c.isZero()).map(t => ({ neg: t.c.sign() < 0, isi: sukuTex(t, xv, v) })));
 
 /* warna penanda: suku/pasangan yang sama diberi warna yang sama */
-const WARNA = ['#2563EB', '#D97706', '#059669', '#7C3AED', '#DB2777', '#0891B2'];
+const WARNA = ['#1D4ED8', '#B45309', '#15803D', '#6D28D9', '#BE185D', '#0E7490'];
 const cat = (i, s) => R`{\color{${WARNA[i % WARNA.length]}}{${s}}}`;
