@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Pemandu Integral</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4c-1.6-1.2-3 .1-3.2 1.6L11.2 18c-.2 1.7-1.7 2.9-3.2 2"/></svg></div>
+    <h1>Pemandu Integral</h1>
+  </header>
+
+  <section class="card soal" aria-label="Soal" aria-live="polite">
+    <div class="math" id="soal"></div>
+    <p class="mini" id="mini"></p>
+  </section>
+
+  <form class="card" id="form" novalidate aria-label="Input soal">
+    <div class="expr">
+      <span class="sym" aria-hidden="true">&int;</span>
+      <input id="f-soal" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="x(x^2+1)^3" aria-label="Rumus yang diintegralkan">
+      <span class="sym dx" aria-hidden="true">dx</span>
+    </div>
+    <div class="lims">
+      <div><label for="f-lo">Batas bawah</label><input id="f-lo" type="text" autocomplete="off" spellcheck="false" placeholder="opsional"></div>
+      <div><label for="f-hi">Batas atas</label><input id="f-hi" type="text" autocomplete="off" spellcheck="false" placeholder="opsional"></div>
+    </div>
+    <div class="kbd" id="kbd" role="group" aria-label="Keyboard simbol"></div>
+    <button class="btn" type="submit">Selesaikan</button>
+  </form>
+
+  <div class="chips" id="chips" aria-label="Contoh soal"></div>
+
+  <section class="results" id="results" aria-live="polite" aria-label="Hasil"></section>
+</div>
+
+<!-- Urutan penting: setiap file memakai isi file di atasnya. -->
+<script src="js/pecahan.js"></script>
+<script src="js/suku.js"></script>
+<script src="js/format.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/urai.js"></script>
+<script src="js/tolak.js"></script>
+<script src="js/dasar.js"></script>
+<script src="js/substitusi.js"></script>
+<script src="js/parsial.js"></script>
+<script src="js/tanzalin.js"></script>
+<script src="js/tentu.js"></script>
+<script src="js/verifikasi.js"></script>
+<script src="js/pemandu.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
