@@ -2,7 +2,7 @@
 /* Pecahan eksak (BigInt) dan kelas galat. Semua perhitungan memakai pecahan agar tidak ada pembulatan. */
 
 class Tolak extends Error {
-  constructor(reason, saran) { super(reason); this.reason = reason; this.saran = saran; }
+  constructor(reason, saran, field = null) { super(reason); this.reason = reason; this.saran = saran; this.field = field; }
 }
 const babs = x => (x < 0n ? -x : x);
 const bgcd = (a, b) => { a = babs(a); b = babs(b); while (b) [a, b] = [b, a % b]; return a; };

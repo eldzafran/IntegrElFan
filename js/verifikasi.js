@@ -4,13 +4,17 @@
 /* Baris LaTeX turunan F(x). Polinom: tulis aturan pangkatnya dulu (mis. 3x² + 2·4x + 10). */
 function turunTex(F) {
   const ada = F.filter(t => !t.c.isZero());
+  if (!ada.length) return null;
   const poli = ada.every(t => t.m === 0 && t.k >= 1);
-  if (!poli && ada.length !== 1) return null;
-  const akhir = jumlahTex(turunan(ada));
-  const awal = poli ? gabungTanda(ada.map(t => {
-    const c = t.c.abs();
-    return { neg: t.c.sign() < 0, isi: t.k === 1 ? fAbs(c) : `${t.k}` + (c.isOne() ? '' : R`\cdot ${fAbs(c)}`) + xpow(t.k - 1) };
-  })) : akhir;
+  const dF = turunan(ada);
+  const ringkas = gabungSuku(dF);
+  const akhir = jumlahTex(ringkas);
+  const awal = poli
+    ? gabungTanda(ada.map(t => {
+      const c = t.c.abs();
+      return { neg: t.c.sign() < 0, isi: t.k === 1 ? fAbs(c) : `${t.k}` + (c.isOne() ? '' : R`\cdot ${fAbs(c)}`) + xpow(t.k - 1) };
+    }))
+    : jumlahTex(dF);
   return [R`F'(x) = ${awal}`, ...(awal !== akhir ? [R`= ${akhir}`] : [])];
 }
 

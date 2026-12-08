@@ -88,14 +88,21 @@ function urai(ast) {
   if (c.isZero()) throw new Tolak('Integran bernilai 0, jadi tidak ada yang diintegralkan.', 'Ubah soal agar tidak bernilai 0.');
   if (Math.abs(j) > MAXN) throw terlaluBesar();
 
+  const kePolinom = () => {
+    let K = [...Array(j).fill(ZERO), c];
+    for (const { L, e } of hidup) for (let i = 0; i < e; i++) K = pKali(K, L);
+    return K.map((k, p) => T(k, p)).filter(t => !t.c.isZero()).reverse();
+  };
+
   if (hidup.length === 1) {
     const { L, e } = hidup[0], s = L.length - 1;
     const bentukAxsB = L.slice(1, -1).every(k => k.isZero());   // hanya suku x^s dan konstanta
-    if ((e >= 2 || e < 0) && bentukAxsB && (s === 1 ? j >= 0 : j === s - 1))
-      return { jenis: 'hasilkali', tex, c, j, s, a: L[s], b: L[0], n: e, f: [T(c, j, e, L[s], s, L[0])] };
+    if ((e >= 2 || e < 0 || (e === 1 && j >= 1)) && bentukAxsB && (s === 1 ? j >= 0 : j === s - 1)) {
+      const P = { jenis: 'hasilkali', tex, c, j, s, a: L[s], b: L[0], n: e, f: [T(c, j, e, L[s], s, L[0])] };
+      if (e === 1) P.polinom = kePolinom();
+      return P;
+    }
   }
   if (j < 0 || hidup.some(h => h.e < 0)) throw belum();
-  let K = [...Array(j).fill(ZERO), c];
-  for (const { L, e } of hidup) for (let i = 0; i < e; i++) K = pKali(K, L);
-  return { jenis: 'polinom', tex, f: K.map((k, p) => T(k, p)).filter(t => !t.c.isZero()).reverse() };
+  return { jenis: 'polinom', tex, f: kePolinom() };
 }

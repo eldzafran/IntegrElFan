@@ -140,16 +140,24 @@ body{
 .soal .mini{margin:6px 0 0;font-size:.85rem;color:var(--muted);min-height:1.3em}
 
 /* input */
+.jenis-row{margin-bottom:10px}
+.jenis-row label,.tpl-grid label,.lims label{font-size:.82rem;color:var(--muted);display:block;margin-bottom:4px}
+select{width:100%;min-height:42px;padding:7px 12px;border:1.5px solid var(--field);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-weight:500;cursor:pointer;transition:border-color .12s,box-shadow .12s}
+select:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #D1FAE5}
+.tpl-wrap{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tpl-hint{margin:0 0 8px;font-size:.82rem;color:var(--muted)}
+.tpl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:460px){.tpl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .expr{display:flex;align-items:center;gap:10px}
 .sym{font-family:var(--slab);font-size:1.6rem;color:var(--amber);line-height:1}
 .sym.dx{font-size:1.05rem;font-style:italic;color:var(--muted)}
 input[type=text]{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--field);border-radius:9px;background:#fff;color:var(--ink);font:inherit;transition:border-color .12s,box-shadow .12s}
+.tpl-grid input[type=text]{min-height:40px;padding:6px 10px;font-family:var(--mono);font-size:.95rem}
 #f-soal{font-family:var(--mono);font-size:1.06rem}
 input::placeholder{color:#9CA3AF}
 input:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #D1FAE5}
 input[aria-invalid=true]{border-color:var(--bad);background:var(--bad-soft)}
 .lims{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.lims label{font-size:.82rem;color:var(--muted);display:block;margin-bottom:4px}
 .kbd{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
 .key{min-height:40px;padding:0 4px;border:1px solid var(--line);border-radius:8px;background:var(--key);color:var(--ink);font:inherit;font-size:1rem;font-weight:500;cursor:pointer;transition:background-color .12s,border-color .12s,transform .08s}
 .key:hover{background:var(--key-hover);border-color:#CBD5CE}

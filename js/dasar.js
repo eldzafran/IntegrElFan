@@ -3,8 +3,8 @@
 
 const Dasar = {
   nama: 'Rumus dasar',
-  berlaku: P => P.jenis === 'polinom' || (P.s === 1 && P.j === 0),
-  selesaikan: P => (P.jenis === 'polinom' ? dasarPolinom(P) : dasarLinear(P)),
+  berlaku: P => P.jenis === 'polinom' || (P.s === 1 && P.j === 0) || !!P.polinom,
+  selesaikan: P => (P.jenis === 'polinom' ? dasarPolinom(P) : P.polinom ? dasarPolinom({ ...P, f: P.polinom }) : dasarLinear(P)),
 };
 
 function dasarPolinom(P) {

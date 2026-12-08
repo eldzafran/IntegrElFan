@@ -20,19 +20,112 @@
   ];
   const CONTOH = [
     { e: '3x^2+8x+10' }, { e: '(2x-3)^4' }, { e: '3x(3x^2+1)^5' }, { e: 'x/(1-2x^2)^4' },
-    { e: 'x(x+1)^5' }, { e: '2x^2(4-3x)^3' },
+    { e: 'x(x+1)' }, { e: 'x(x+1)^5' }, { e: '2x^2(4-3x)^3' },
     { e: 'x^2+x-3', lo: '0', hi: '1' }, { e: '(2x+1)^3', lo: '-2', hi: '2' }, { e: '8x^7+5', lo: '1', hi: '0' },
   ].map(c => ({ lo: '', hi: '', ...c, l: c.e + (c.lo || c.hi ? ` · ${c.lo}→${c.hi}` : '') }));
+  const TEMPLAT = {
+    dasar: {
+      hint: 'Bentuk: c₃x³ + c₂x² + c₁x + c₀ (kosong = 0)',
+      prioritas: 'Rumus dasar',
+      fields: [{ id: 'k3', lbl: 'Koef. x³', def: '0' }, { id: 'k2', lbl: 'Koef. x²', def: '3' }, { id: 'k1', lbl: 'Koef. x', def: '-2' }, { id: 'k0', lbl: 'Konstanta', def: '0' }],
+    },
+    sub1: {
+      hint: 'Bentuk: ∫ c(ax + b)ⁿ dx',
+      prioritas: 'Substitusi',
+      fields: [{ id: 'c', lbl: 'Koef. c', def: '1' }, { id: 'a', lbl: 'Koef. a', def: '2' }, { id: 'b', lbl: 'Konstanta b', def: '1' }, { id: 'n', lbl: 'Pangkat n', def: '3' }],
+    },
+    sub2: {
+      hint: 'Bentuk: ∫ cx(ax² + b)ⁿ dx',
+      prioritas: 'Substitusi',
+      fields: [{ id: 'c', lbl: 'Koef. c', def: '1' }, { id: 'a', lbl: 'Koef. a', def: '1' }, { id: 'b', lbl: 'Konstanta b', def: '1' }, { id: 'n', lbl: 'Pangkat n', def: '3' }],
+    },
+    parsial: {
+      hint: 'Bentuk: ∫ cx(ax + b)ⁿ dx',
+      prioritas: 'Parsial',
+      fields: [{ id: 'c', lbl: 'Koef. c', def: '1' }, { id: 'a', lbl: 'Koef. a', def: '1' }, { id: 'b', lbl: 'Konstanta b', def: '1' }, { id: 'n', lbl: 'Pangkat n', def: '1' }],
+    },
+  };
   const LABEL = { ok: 'Lulus', bad: 'Gagal', na: 'Tidak dapat dinilai' };
   const cocok = q => !!(window.matchMedia && window.matchMedia(q).matches);
   const coarse = cocok('(pointer: coarse)');
   let aktif = null;
 
+  /* ---------- templat jenis integral ---------- */
+  const frRaw = f => (f.d === 1n ? `${f.n}` : `${f.n}/${f.d}`);
+  const bacaAngka = (id, bolehKosong) => {
+    const val = ($(`#tpl-${id}`)?.value ?? '').trim();
+    if (val === '') {
+      if (bolehKosong) return ZERO;
+      throw new Tolak('Lengkapi semua koefisien dan pangkat n.', 'Isi kotak yang masih kosong dengan bilangan bulat atau pecahan.', id);
+    }
+    const f = parseFr(val);
+    if (!f) throw new Tolak('Nilai koefisien atau pangkat bukan angka yang valid.', 'Gunakan bilangan bulat atau pecahan, mis. 2, -1, atau 1/2.', id);
+    return f;
+  };
+
+  function rakitTemplat() {
+    const jenis = $('#f-jenis').value;
+    if (jenis === 'auto') return { teks: $('#f-soal').value, prioritas: null };
+    if (jenis === 'dasar') {
+      const suku = [['k3', 3], ['k2', 2], ['k1', 1], ['k0', 0]]
+        .map(([id, p]) => [bacaAngka(id, true), p]).filter(([f]) => !f.isZero());
+      if (!suku.length) throw new Tolak('Minimal satu koefisien polinomial harus tidak nol.', 'Isi minimal satu koefisien dengan bilangan selain 0.', 'k2');
+      const teks = suku.map(([f, p], i) => {
+        const tanda = f.sign() < 0 ? '-' : i ? '+' : '';
+        const abs = f.abs();
+        const koef = p === 0 ? frRaw(abs) : abs.isOne() ? '' : abs.isInt() ? frRaw(abs) : `(${frRaw(abs)})*`;
+        const varX = p === 0 ? '' : p === 1 ? 'x' : `x^${p}`;
+        return `${tanda}${koef}${varX}`;
+      }).join('');
+      return { teks, prioritas: TEMPLAT.dasar.prioritas };
+    }
+    const c = bacaAngka('c', false), a = bacaAngka('a', false), b = bacaAngka('b', true), nFr = bacaAngka('n', false);
+    if (c.isZero()) throw new Tolak('Koefisien c tidak boleh 0.', 'Isi c dengan bilangan selain 0.', 'c');
+    if (a.isZero()) throw new Tolak('Koefisien a tidak boleh 0 untuk metode ini.', 'Isi a dengan bilangan selain 0.', 'a');
+    if (!nFr.isInt()) throw new Tolak('Versi ini hanya mendukung pangkat n bilangan bulat.', 'Isi n dengan bilangan bulat, mis. 3 atau -1.', 'n');
+    const n = Number(nFr.n);
+    const xVar = jenis === 'sub2' ? 'x^2' : 'x';
+    const ax = a.isOne() ? xVar : a.eq(-1) ? `-${xVar}` : a.isInt() ? `${a.n}${xVar}` : `(${frRaw(a)})*${xVar}`;
+    const bx = b.isZero() ? '' : b.sign() > 0 ? `+${frRaw(b)}` : `-${frRaw(b.abs())}`;
+    const exp = n === 1 ? '' : n < 0 ? `^(${n})` : `^${n}`;
+    const hasX = jenis === 'sub2' || jenis === 'parsial';
+    const depan = hasX
+      ? (c.isOne() ? 'x' : c.eq(-1) ? '-x' : c.isInt() ? `${c.n}x` : `(${frRaw(c)})*x`)
+      : (c.isOne() ? '' : c.eq(-1) ? '-' : c.isInt() ? `${c.n}` : `(${frRaw(c)})*`);
+    return { teks: `${depan}(${ax}${bx})${exp}`, prioritas: TEMPLAT[jenis].prioritas };
+  }
+
+  function aturJenis(jenis) {
+    const bebas = jenis === 'auto';
+    $('#bebas-wrap').hidden = !bebas;
+    const tpl = $('#tpl-wrap');
+    tpl.hidden = bebas;
+    if (bebas) {
+      tpl.innerHTML = '';
+      aktif = $('#f-soal');
+      pratinjau();
+      return;
+    }
+    const cfg = TEMPLAT[jenis];
+    tpl.innerHTML = `<p class="tpl-hint">${esc(cfg.hint)}</p><div class="tpl-grid">${cfg.fields.map(f =>
+      `<div><label for="tpl-${f.id}">${esc(f.lbl)}</label><input id="tpl-${f.id}" type="text" autocomplete="off" spellcheck="false" value="${esc(f.def)}"></div>`
+    ).join('')}</div>`;
+    aktif = $(`#tpl-${cfg.fields[0].id}`);
+    pratinjau();
+  }
+
   /* ---------- pratinjau soal ---------- */
   function pratinjau() {
-    const teks = $('#f-soal').value, loS = $('#f-lo').value.trim(), hiS = $('#f-hi').value.trim();
+    const loS = $('#f-lo').value.trim(), hiS = $('#f-hi').value.trim();
     let isi = null, pesan = '';
-    try { isi = astTex(parse(teks)); } catch (e) { if (!(e instanceof Tolak)) throw e; pesan = teks.trim() ? e.reason : ''; }
+    try {
+      const { teks } = rakitTemplat();
+      if ($('#f-jenis').value !== 'auto') $('#f-soal').value = teks;
+      isi = astTex(parse(teks));
+    } catch (e) {
+      if (!(e instanceof Tolak)) throw e;
+      pesan = $('#f-jenis').value !== 'auto' || $('#f-soal').value.trim() ? e.reason : '';
+    }
     const kotak = R`\square`, angka = s => (s ? (parseFr(s) ? fTex(parseFr(s)) : kotak) : kotak);
     const tex = loS || hiS ? R`\int_{${angka(loS)}}^{${angka(hiS)}} ${isi ?? kotak}\,dx` : R`\int ${isi ?? kotak}\,dx`;
     $('#soal').innerHTML = `<span class="${isi === null ? 'ph' : ''}">${M(tex)}</span>`;
@@ -131,19 +224,42 @@
       const tab = e.target.closest('.tab');
       if (tab) pilihCara(+tab.dataset.i);
     });
-    ['#f-soal', '#f-lo', '#f-hi'].forEach(s => $(s).addEventListener('focus', e => { aktif = e.target; }));
+    $('#f-jenis').addEventListener('change', e => {
+      hapusTanda();
+      aturJenis(e.target.value);
+    });
+    $('#form').addEventListener('focusin', e => { if (e.target.tagName === 'INPUT') aktif = e.target; });
     $('#form').addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); pratinjau(); });
     $('#chips').addEventListener('click', e => {
       const b = e.target.closest('.chip'); if (!b) return;
       const c = CONTOH[+b.dataset.i];
+      if ($('#f-jenis').value !== 'auto') { $('#f-jenis').value = 'auto'; aturJenis('auto'); }
       $('#f-soal').value = c.e; $('#f-lo').value = c.lo; $('#f-hi').value = c.hi;
       hapusTanda(); hasilAktif = []; $('#results').innerHTML = KOSONG; pratinjau();
     });
     $('#form').addEventListener('submit', e => {
       e.preventDefault();
       hapusTanda();
-      const r = jalankan($('#f-soal').value, $('#f-lo').value, $('#f-hi').value);
-      if (!r.ok) r.errs.forEach(x => $({ soal: '#f-soal', lo: '#f-lo', hi: '#f-hi' }[x.field]).setAttribute('aria-invalid', 'true'));
+      let built;
+      try {
+        built = rakitTemplat();
+        if ($('#f-jenis').value !== 'auto') $('#f-soal').value = built.teks;
+      } catch (err) {
+        if (!(err instanceof Tolak)) throw err;
+        const el = $(`#tpl-${err.field}`);
+        if (el) el.setAttribute('aria-invalid', 'true');
+        tampilkan({ ok: false, errs: [{ field: err.field || 'soal', reason: err.reason, saran: err.saran }] });
+        return;
+      }
+      const r = jalankan(built.teks, $('#f-lo').value, $('#f-hi').value, built.prioritas);
+      if (!r.ok) {
+        r.errs.forEach(x => {
+          const el = x.field === 'soal' && $('#f-jenis').value !== 'auto'
+            ? ($('#tpl-n') || $('#tpl-k2'))
+            : $({ soal: '#f-soal', lo: '#f-lo', hi: '#f-hi' }[x.field]);
+          if (el) el.setAttribute('aria-invalid', 'true');
+        });
+      }
       tampilkan(r);
       if (window.innerWidth < 900) {
         $('#results').scrollIntoView({ block: 'start', behavior: cocok('(prefers-reduced-motion: reduce)') ? 'auto' : 'smooth' });

@@ -9,7 +9,7 @@ const Parsial = {
     const uv = { ...v1, c: c.mul(v1.c), k: 1 };            // u·v
     const sisa = { ...v2, c: c.mul(v2.c) };                 // ∫ v du
     const F = [uv, { ...sisa, c: sisa.c.neg() }];
-    const dalam = R`\left(${polaTex([{ c: a, p: 1 }, { c: b, p: 0 }])}\right)^{${n}}`;
+    const dalam = R`\left(${polaTex([{ c: a, p: 1 }, { c: b, p: 0 }])}\right)` + (n === 1 ? '' : `^{${n}}`);
     const V1 = jumlahTex([v1]);
     return {
       F,

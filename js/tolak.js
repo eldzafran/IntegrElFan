@@ -13,13 +13,13 @@ function periksa(P) {
   const nPembagi = s === 1 && j >= 1 ? j + 1 : 1;   // Tanzalin membagi dengan (n+1) sampai (n+j+1)
   if (n < 0 && n >= -nPembagi) {
     throw nPembagi === 1
-      ? new Tolak('Pangkat n = −1 tidak bisa dipakai karena rumusnya membagi dengan n+1 = 0 (hasilnya logaritma).', 'Pilih n selain −1.')
-      : new Tolak(`Rumus berulang membagi dengan n+1 sampai n+${nPembagi}, jadi n tidak boleh bernilai −1 sampai −${nPembagi}.`, `Pilih n di luar −1 sampai −${nPembagi}.`);
+      ? new Tolak('Pangkat n = −1 tidak bisa dipakai karena rumusnya membagi dengan n+1 = 0 (hasilnya logaritma).', 'Pilih n selain −1.', 'soal')
+      : new Tolak(`Rumus berulang membagi dengan n+1 sampai n+${nPembagi}, jadi n tidak boleh bernilai −1 sampai −${nPembagi}.`, `Pilih n di luar −1 sampai −${nPembagi}.`, 'soal');
   }
   if (n < 0 && lo && hi) {
     const [L, H] = lo.cmp(hi) <= 0 ? [lo, hi] : [hi, lo], g = b.neg().div(a);
     const [dari, sampai] = jangkauan(L, H, s);
     if (dari.cmp(g) <= 0 && g.cmp(sampai) <= 0)
-      throw new Tolak(`Dengan n negatif, isi kurung bernilai 0 di dalam interval [${fStr(L)}, ${fStr(H)}], jadi integrannya tidak terdefinisi di sana.`, 'Pilih batas yang tidak memuat titik itu, atau pecah integralnya secara manual.');
+      throw new Tolak(`Dengan n negatif, isi kurung bernilai 0 di dalam interval [${fStr(L)}, ${fStr(H)}], jadi integrannya tidak terdefinisi di sana.`, 'Pilih batas yang tidak memuat titik itu, atau pecah integralnya secara manual.', 'lo');
   }
 }

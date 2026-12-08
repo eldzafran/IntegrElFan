@@ -33,16 +33,29 @@
       </section>
 
       <form class="card" id="form" novalidate aria-label="Input soal">
-        <div class="expr">
-          <span class="sym" aria-hidden="true">&int;</span>
-          <input id="f-soal" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="x(x^2+1)^3" aria-label="Rumus yang diintegralkan">
-          <span class="sym dx" aria-hidden="true">dx</span>
+        <div class="jenis-row">
+          <label for="f-jenis">Jenis integral</label>
+          <select id="f-jenis" aria-label="Pilih jenis integral">
+            <option value="auto">Tulis bebas (otomatis)</option>
+            <option value="dasar">Integral Dasar</option>
+            <option value="sub1">Substitusi 1</option>
+            <option value="sub2">Substitusi 2</option>
+            <option value="parsial">Parsial</option>
+          </select>
+        </div>
+        <div id="tpl-wrap" class="tpl-wrap" hidden></div>
+        <div id="bebas-wrap">
+          <div class="expr">
+            <span class="sym" aria-hidden="true">&int;</span>
+            <input id="f-soal" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="x(x^2+1)^3" aria-label="Rumus yang diintegralkan">
+            <span class="sym dx" aria-hidden="true">dx</span>
+          </div>
+          <div class="kbd" id="kbd" role="group" aria-label="Keyboard simbol"></div>
         </div>
         <div class="lims">
           <div><label for="f-lo">Batas bawah</label><input id="f-lo" type="text" autocomplete="off" spellcheck="false" placeholder="opsional"></div>
           <div><label for="f-hi">Batas atas</label><input id="f-hi" type="text" autocomplete="off" spellcheck="false" placeholder="opsional"></div>
         </div>
-        <div class="kbd" id="kbd" role="group" aria-label="Keyboard simbol"></div>
         <button class="btn" type="submit">Selesaikan</button>
       </form>
 

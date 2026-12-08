@@ -17,6 +17,18 @@ const turunan = terms => terms.flatMap(t => [
   t.m !== 0 && { ...t, c: t.c.mul(t.m).mul(t.a).mul(t.s), k: t.k + t.s - 1, m: t.m - 1 },
 ].filter(Boolean));
 
+/* Gabungkan suku-suku sejenis dengan (k, m, a, s, b) yang sama. */
+function gabungSuku(terms) {
+  const map = new Map();
+  for (const t of terms) {
+    if (t.c.isZero()) continue;
+    const key = t.m === 0 ? `${t.k}|0` : `${t.k}|${t.m}|${t.a.n}/${t.a.d}|${t.s}|${t.b.n}/${t.b.d}`;
+    const prev = map.get(key);
+    map.set(key, prev ? { ...prev, c: prev.c.add(t.c) } : { ...t });
+  }
+  return [...map.values()].filter(t => !t.c.isZero());
+}
+
 /* Antiturunan berulang dari (ax+b)^n: V[0] = (ax+b)^n, V[i] = antiturunan dari V[i-1]. */
 function integralBerulang(a, b, n, jumlah) {
   const V = [T(1, 0, n, a, 1, b)];
