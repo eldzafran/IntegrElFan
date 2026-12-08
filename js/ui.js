@@ -79,12 +79,35 @@
     <div class="sub">Hasil integral tak tentu</div><div class="final math">${M(h.Ftex)}</div>
     ${h.tentu ? tentuHtml(h.tentu) : ''}${cekHtml(h.verifikasi)}</div>`;
 
+  const KOSONG = '<div class="card empty-state"><p>Masukkan soal di kiri lalu klik <strong>Selesaikan</strong>.</p></div>';
+  const infoCara = nama => `Hasil menggunakan <strong>Cara ${esc(nama)}</strong>.`;
+  let hasilAktif = [];
+
+  function pilihCara(idx) {
+    const h = hasilAktif[idx];
+    if (!h) return;
+    const info = $('#mode-info');
+    if (info) info.innerHTML = infoCara(h.nama);
+    $('#results').querySelectorAll('.tab').forEach((btn, i) => {
+      const on = i === idx;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-selected', String(on));
+    });
+    const panel = $('#tab-panel');
+    if (panel) panel.innerHTML = kartuHtml(h);
+  }
+
   function tampilkan(r) {
     const hasil = $('#results');
     if (r.ok) {
-      hasil.innerHTML = (r.hasil.length > 1 ? `<p class="note">Soal ini bisa diselesaikan dengan ${r.hasil.length} cara. Hasilnya sama.</p>` : '') + r.hasil.map(kartuHtml).join('');
+      hasilAktif = r.hasil;
+      const tabs = r.hasil.length > 1
+        ? `<div class="tabs" role="tablist" aria-label="Pilih cara">${r.hasil.map((h, i) => `<button type="button" class="tab${i === 0 ? ' active' : ''}" role="tab" aria-selected="${i === 0}" data-i="${i}">Cara ${esc(h.nama)}</button>`).join('')}</div>`
+        : '';
+      hasil.innerHTML = `<div class="mode-bar"><p class="mode-info" id="mode-info">${infoCara(r.hasil[0].nama)}</p>${tabs}</div><div id="tab-panel"${r.hasil.length > 1 ? ' role="tabpanel"' : ''}>${kartuHtml(r.hasil[0])}</div>`;
       return;
     }
+    hasilAktif = [];
     const unik = r.errs.filter((e, i) => r.errs.findIndex(x => x.reason === e.reason) === i);
     hasil.innerHTML = `<div class="card reject" role="alert"><h2>Input ditolak</h2><ul>${unik.map(() => '<li><div class="why"></div><div class="fix"></div></li>').join('')}</ul></div>`;
     hasil.querySelectorAll('li').forEach((li, i) => { li.children[0].textContent = unik[i].reason; li.children[1].textContent = unik[i].saran; });
@@ -94,7 +117,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     aktif = $('#f-soal');
-    $('#kbd').innerHTML = KEYS.map((k, i) => `<button type="button" class="key${k.act === 'clear' ? ' wide' : ''}" data-i="${i}" aria-label="${k.a}">${k.l}</button>`).join('');
+    $('#kbd').innerHTML = KEYS.map((k, i) => `<button type="button" class="key${k.act ? ' act' : ''}${k.act === 'clear' ? ' clear' : ''}" data-i="${i}" aria-label="${k.a}">${k.l}</button>`).join('');
     $('#chips').innerHTML = '<span class="lbl">Contoh</span>' + CONTOH.map((c, i) => `<button type="button" class="chip" data-i="${i}">${esc(c.l)}</button>`).join('');
     pratinjau();
 
@@ -104,13 +127,17 @@
       const k = KEYS[+b.dataset.i];
       if (k.act === 'bs') hapusSatu(); else if (k.act === 'clear') kosongkan(); else sisip(k.v);
     });
+    $('#results').addEventListener('click', e => {
+      const tab = e.target.closest('.tab');
+      if (tab) pilihCara(+tab.dataset.i);
+    });
     ['#f-soal', '#f-lo', '#f-hi'].forEach(s => $(s).addEventListener('focus', e => { aktif = e.target; }));
     $('#form').addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); pratinjau(); });
     $('#chips').addEventListener('click', e => {
       const b = e.target.closest('.chip'); if (!b) return;
       const c = CONTOH[+b.dataset.i];
       $('#f-soal').value = c.e; $('#f-lo').value = c.lo; $('#f-hi').value = c.hi;
-      hapusTanda(); $('#results').innerHTML = ''; pratinjau();
+      hapusTanda(); hasilAktif = []; $('#results').innerHTML = KOSONG; pratinjau();
     });
     $('#form').addEventListener('submit', e => {
       e.preventDefault();
@@ -118,7 +145,9 @@
       const r = jalankan($('#f-soal').value, $('#f-lo').value, $('#f-hi').value);
       if (!r.ok) r.errs.forEach(x => $({ soal: '#f-soal', lo: '#f-lo', hi: '#f-hi' }[x.field]).setAttribute('aria-invalid', 'true'));
       tampilkan(r);
-      $('#results').scrollIntoView({ block: 'start', behavior: cocok('(prefers-reduced-motion: reduce)') ? 'auto' : 'smooth' });
+      if (window.innerWidth < 900) {
+        $('#results').scrollIntoView({ block: 'start', behavior: cocok('(prefers-reduced-motion: reduce)') ? 'auto' : 'smooth' });
+      }
     });
   });
   /* KaTeX dimuat dengan defer: gambar ulang soal setelah selesai dimuat. */
