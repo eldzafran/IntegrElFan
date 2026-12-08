@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Materi Video — Pemandu Integral</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="index.html">
+      <div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4c-1.6-1.2-3 .1-3.2 1.6L11.2 18c-.2 1.7-1.7 2.9-3.2 2"/></svg></div>
+      <h1>Pemandu Integral</h1>
+    </a>
+    <nav class="nav" aria-label="Menu utama">
+      <a class="nav-link" href="index.html">Kalkulator</a>
+      <a class="nav-link active" href="materi.html" aria-current="page">Materi Video</a>
+      <a class="nav-link" href="tentang.html">Pembuat</a>
+    </nav>
+  </header>
+
+  <section class="card materi-head" aria-label="Pengantar materi">
+    <h2>Penjelasan Materi dari Dosen</h2>
+    <p>Klik video untuk memutar langsung materi integral dasar dan teknik integrasi.</p>
+    <p class="materi-note" id="file-note" hidden>Anda membuka halaman langsung dari file lokal (<code>file://</code>). Klik video untuk menonton di YouTube, atau buka lewat GitHub Pages / localhost agar video bisa diputar di halaman ini.</p>
+  </section>
+
+  <section class="video-grid" aria-label="Daftar video materi">
+    <article class="card video-card">
+      <div class="video-head">
+        <h3>1. Integral Dasar</h3>
+        <span class="tag">Dasar</span>
+      </div>
+      <div class="video-wrap"
+        data-embed="https://www.youtube.com/embed/044Ou6jKgTU?list=PLHLciTvgB_VqZxzs3QlQ7TlpvX987Stns"
+        data-watch="https://www.youtube.com/watch?v=044Ou6jKgTU&list=PLHLciTvgB_VqZxzs3QlQ7TlpvX987Stns&index=7"
+        data-title="Integral Dasar">
+        <button type="button" class="video-poster" aria-label="Putar video Integral Dasar">
+          <img src="https://i.ytimg.com/vi/044Ou6jKgTU/hqdefault.jpg" alt="Thumbnail video Integral Dasar">
+          <span class="video-meta"><strong>Integral Dasar</strong><span>Fahmi Candra Permana</span></span>
+          <span class="yt-play" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+        </button>
+      </div>
+      <div class="video-foot">
+        <a class="yt-link" href="https://www.youtube.com/watch?v=044Ou6jKgTU&amp;list=PLHLciTvgB_VqZxzs3QlQ7TlpvX987Stns&amp;index=7" target="_blank" rel="noopener noreferrer">Buka di YouTube ↗</a>
+      </div>
+    </article>
+
+    <article class="card video-card">
+      <div class="video-head">
+        <h3>2. Teknik Integrasi</h3>
+        <span class="tag">Teknik</span>
+      </div>
+      <div class="video-wrap"
+        data-embed="https://www.youtube.com/embed/0CF3Pw3AnSc?list=PLHLciTvgB_VqZxzs3QlQ7TlpvX987Stns"
+        data-watch="https://www.youtube.com/watch?v=0CF3Pw3AnSc&list=PLHLciTvgB_VqZxzs3QlQ7TlpvX987Stns&index=8"
+        data-title="Teknik Integrasi">
+        <button type="button" class="video-poster" aria-label="Putar video Teknik Integrasi">
+          <img src="https://i.ytimg.com/vi/0CF3Pw3AnSc/hqdefault.jpg" alt="Thumbnail video Teknik Integrasi">
+          <span class="video-meta"><strong>Teknik Integrasi</strong><span>Fahmi Candra Permana</span></span>
+          <span class="yt-play" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+        </button>
+      </div>
+      <div class="video-foot">
+        <a class="yt-link" href="https://www.youtube.com/watch?v=0CF3Pw3AnSc&amp;list=PLHLciTvgB_VqZxzs3QlQ7TlpvX987Stns&amp;index=8" target="_blank" rel="noopener noreferrer">Buka di YouTube ↗</a>
+      </div>
+    </article>
+  </section>
+</div>
+<script>
+(function () {
+  const isFile = location.protocol === 'file:';
+  if (isFile) document.getElementById('file-note').hidden = false;
+  document.querySelectorAll('.video-wrap').forEach(wrap => {
+    const btn = wrap.querySelector('.video-poster');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      if (isFile) {
+        window.open(wrap.dataset.watch, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      const iframe = document.createElement('iframe');
+      iframe.width = '1170';
+      iframe.height = '658';
+      iframe.src = wrap.dataset.embed + '&autoplay=1';
+      iframe.title = wrap.dataset.title;
+      iframe.frameBorder = '0';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allowFullscreen = true;
+      wrap.replaceChildren(iframe);
+    });
+  });
+})();
+</script>
+</body>
+</html>

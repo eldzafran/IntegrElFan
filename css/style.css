@@ -22,10 +22,48 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font)}
 @media(min-width:900px) and (min-height:660px){
   .col-soal{position:sticky;top:18px}
 }
-.top{display:flex;align-items:center;gap:10px}
-.logo{width:32px;height:32px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;flex-shrink:0}
 .top h1{margin:0;font-size:1.1rem;font-weight:700}
+.nav{display:flex;gap:6px;align-items:center}
+.nav-link{display:inline-flex;align-items:center;min-height:36px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-size:.9rem;font-weight:600;transition:background-color .12s,border-color .12s,color .12s}
+.nav-link:hover{background:var(--key)}
+.nav-link.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.nav-link:focus-visible,.yt-link:focus-visible{outline:3px solid #BFDBFE;outline-offset:1px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+
+/* halaman materi video */
+.materi-head{display:flex;flex-direction:column;gap:4px}
+.materi-head h2{margin:0;font-size:1.05rem;font-weight:700;text-transform:none;letter-spacing:0;color:var(--ink)}
+.materi-head p{margin:0;font-size:.9rem;color:var(--muted)}
+.video-grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:900px){.video-grid{grid-template-columns:1fr 1fr}}
+.video-card{display:flex;flex-direction:column;gap:12px}
+.video-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.video-head h3{margin:0;font-size:1rem;font-weight:700;color:var(--ink)}
+.video-wrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#1E293B,#0F172A);border:1px solid var(--line)}
+.video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-poster{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer;text-align:left}
+.video-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s ease}
+.video-poster:hover img{transform:scale(1.02)}
+.video-poster::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(15,23,42,.55) 0%,rgba(15,23,42,.12) 45%,rgba(15,23,42,.35) 100%)}
+.video-meta{position:absolute;top:12px;left:14px;right:14px;z-index:1;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.video-meta strong{display:block;font-size:.98rem;line-height:1.3}
+.video-meta span{display:block;font-size:.78rem;opacity:.88;margin-top:2px}
+.yt-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1;width:64px;height:44px;border-radius:12px;background:rgba(220,38,38,.92);color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s,background-color .15s}
+.video-poster:hover .yt-play{transform:translate(-50%,-50%) scale(1.06);background:#DC2626}
+.video-poster:focus-visible{outline:3px solid #BFDBFE;outline-offset:-3px}
+.video-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.yt-link{font-size:.86rem;font-weight:600;color:var(--accent);text-decoration:none}
+.yt-link:hover{text-decoration:underline}
+.materi-note{margin:4px 0 0;font-size:.82rem;color:var(--warn)}
+
+/* halaman pembuat */
+.about-card{max-width:460px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+.about-photo{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block}
+.about-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-weight:600}
+.about-kelas{margin:0;font-size:.9rem;color:var(--muted);font-weight:600}
 
 /* soal */
 .soal{padding:18px 18px 14px}
