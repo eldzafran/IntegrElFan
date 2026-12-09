@@ -72,27 +72,38 @@
   </section>
 </div>
 <script>
+// Atur pemutar video materi: kalau dibuka lewat file:// langsung buka YouTube, kalau lewat server muat iframe embed
 (function () {
-  const isFile = location.protocol === 'file:';
-  if (isFile) document.getElementById('file-note').hidden = false;
+  const isFile = location.protocol === 'file:'; // cek apakah halaman dibuka langsung sebagai file lokal
+
+  if (isFile) {
+    document.getElementById('file-note').hidden = false; // munculin catatan khusus mode file lokal
+  }
+
   document.querySelectorAll('.video-wrap').forEach(wrap => {
     const btn = wrap.querySelector('.video-poster');
-    if (!btn) return;
+    if (!btn) {
+      return;
+    }
+
+    // Pas poster video diklik, buka link YouTube atau ganti poster jadi pemutar iframe
     btn.addEventListener('click', () => {
       if (isFile) {
-        window.open(wrap.dataset.watch, '_blank', 'noopener,noreferrer');
+        window.open(wrap.dataset.watch, '_blank', 'noopener,noreferrer'); // buka tab baru kalau file://
         return;
       }
-      const iframe = document.createElement('iframe');
+
+      const iframe = document.createElement('iframe'); // bikin elemen iframe YouTube
       iframe.width = '1170';
       iframe.height = '658';
-      iframe.src = wrap.dataset.embed + '&autoplay=1';
+      iframe.src = wrap.dataset.embed + '&autoplay=1'; // langsung putar otomatis
       iframe.title = wrap.dataset.title;
       iframe.frameBorder = '0';
       iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
       iframe.referrerPolicy = 'strict-origin-when-cross-origin';
       iframe.allowFullscreen = true;
-      wrap.replaceChildren(iframe);
+
+      wrap.replaceChildren(iframe); // ganti tombol poster dengan iframe video
     });
   });
 })();
